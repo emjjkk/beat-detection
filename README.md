@@ -7,7 +7,7 @@ This repository includes **two scripts** for different detection backends:
 1. **`librosa.py`** – Uses Librosa for general beat and onset detection. Great for standard tempo-based beats and combined detection.
 2. **`essentia.py`** – Uses Essentia for advanced beat, drop, and transient detection. Offers loudness filtering, onset snapping, and smart spacing for EDM or high-impact audio.
 
----
+
 
 ## Overview
 
@@ -20,7 +20,7 @@ These tools analyze audio files to automatically detect:
 
 The detected beats can be exported as simple timestamp files or as professional EDL markers compatible with video editing software like DaVinci Resolve, Premiere Pro, and Final Cut Pro.
 
----
+
 
 ## Features
 
@@ -30,7 +30,7 @@ The detected beats can be exported as simple timestamp files or as professional 
 - **Flexible timing formats**: Seconds, human-readable timestamps, and SMPTE timecode
 - **Tempo analysis**: Reports detected BPM (Librosa version)
 
----
+
 
 ## Installation
 
@@ -51,7 +51,7 @@ pip install essentia numpy
 
 > **Note**: Librosa and Essentia may require additional system libraries depending on your OS. Consult the [Librosa installation guide](https://librosa.org/doc/latest/install.html) or [Essentia installation instructions](https://essentia.upf.edu/documentation/installing.html) if needed.
 
----
+
 
 ## Usage
 
@@ -84,14 +84,14 @@ python librosa.py complex_track.wav --method both --fps 24
 **Arguments Table:**
 
 | Argument   | Description                                  | Default       |
-| ---------- | -------------------------------------------- | ------------- |
+| - | -- | - |
 | `file`     | Path to audio file (MP3, WAV, etc.)          | *Required*    |
 | `--out`    | Output text file for beat timestamps         | `beats.txt`   |
 | `--edl`    | Output EDL file for video markers            | `markers.edl` |
 | `--fps`    | Frames per second for timecode generation    | `30`          |
 | `--method` | Detection method: `beat`, `onset`, or `both` | `beat`        |
 
----
+
 
 ### 2. Essentia-based Smart Beat & Drop Detector (`smart_beat_edl.py`)
 
@@ -128,7 +128,7 @@ python smart_beat_edl.py song.wav --beats-only
 **Arguments Table:**
 
 | Argument        | Description                                                       | Default       |
-| --------------- | ----------------------------------------------------------------- | ------------- |
+|  | -- | - |
 | `file`          | Path to audio file                                                | *Required*    |
 | `--out`         | Output text file for timestamps                                   | `beats.txt`   |
 | `--edl`         | Output EDL file                                                   | `markers.edl` |
@@ -138,7 +138,7 @@ python smart_beat_edl.py song.wav --beats-only
 | `--min-gap`     | Minimum seconds between markers                                   | `0.5`         |
 | `--beats-only`  | Detect only beats (ignore onsets)                                 | False         |
 
----
+
 
 ## Output Files
 
@@ -172,7 +172,7 @@ FCM: NON-DROP FRAME
 ...
 ```
 
----
+
 
 ## Detection Methods Explained
 
@@ -190,13 +190,13 @@ FCM: NON-DROP FRAME
 * **Smart Spacing**: Ensures minimum gap between markers.
 * **Snapping**: Aligns onsets to nearest beats.
 
----
+
 
 ## Using with Video Editors
 
 Same as before: DaVinci Resolve, Premiere Pro, Final Cut Pro – import EDL files directly.
 
----
+
 
 ## Tips for Best Results
 
@@ -205,7 +205,7 @@ Same as before: DaVinci Resolve, Premiere Pro, Final Cut Pro – import EDL file
 * Use `--beats-only` for simple rhythmic tracks.
 * Essentia is better for EDM, drum hits, or tracks with drops; Librosa works well for standard songs.
 
----
+
 
 ## Version Information
 
@@ -213,7 +213,7 @@ Same as before: DaVinci Resolve, Premiere Pro, Final Cut Pro – import EDL file
 **Python**: 3.6+
 **Audio Formats**: MP3, WAV, FLAC, OGG
 
----
+
 
 ## License & Credits
 
