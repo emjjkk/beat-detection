@@ -1,4 +1,4 @@
-# beat-detection
+# Beat Detection
 
 A Python utility for detecting rhythmic beats and audio onsets in audio files, exporting them as timestamps and professional EDL (Edit Decision List) markers for video editing workflows.  
 
