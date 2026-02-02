@@ -1,3 +1,25 @@
+'''
+    librosa.py
+
+    This script implements the core functionality of beat detection using the library essentia 
+    for testing and demonstration purposes
+
+    Dependencies:
+        - librosa: Audio and music analysis library (install via: pip install librosa)
+        - numpy: Numerical computing library
+
+    Usage
+        - python librosa.py <audio_file> [--out <text_file>] [--edl <edl_file>] [--fps <fps_value>] [--method <detection_method>]
+
+    Arguments:
+        file : Path to input audio file (supports MP3, WAV, and other formats)
+        --out : Output text file for beat timestamps (default: beats.txt)
+        --edl : Output EDL file for video editing markers (default: markers.edl)
+        --fps : Timeline frames per second for EDL timecode (default: 30)
+        --method : Detection method: "beat" (rhythmic), "onset" (transients), or "both" (default: beat)
+
+'''
+
 import argparse
 import librosa
 import numpy as np
@@ -21,8 +43,8 @@ def main():
         description="Detect beat timestamps from audio and create EDL markers"
     )
     parser.add_argument("file", help="Path to audio file (mp3/wav)")
-    parser.add_argument("--out", help="Output text file", default="beats.txt")
-    parser.add_argument("--edl", help="Output EDL file", default="markers.edl")
+    parser.add_argument("--out", help="Output text file", default="output/beats.txt")
+    parser.add_argument("--edl", help="Output EDL file", default="output/markers.edl")
     parser.add_argument("--fps", type=int, default=30, help="Timeline FPS")
     parser.add_argument("--method", default="beat", choices=["beat", "onset", "both"],
                        help="Detection method: beat (rhythmic), onset (transients), or both")
