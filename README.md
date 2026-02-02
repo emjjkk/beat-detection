@@ -1,86 +1,151 @@
 # Beat Detection
 
-A Python utility for detecting rhythmic beats and audio onsets in audio files, exporting them as timestamps and professional EDL (Edit Decision List) markers for video editing workflows.
+A Python utility for detecting rhythmic beats and audio onsets in audio files, exporting them as timestamps and professional EDL (Edit Decision List) markers for video editing workflows.  
+
+This repository includes **two scripts** for different detection backends:
+
+1. **`librosa.py`** – Uses Librosa for general beat and onset detection. Great for standard tempo-based beats and combined detection.
+2. **`essentia.py`** – Uses Essentia for advanced beat, drop, and transient detection. Offers loudness filtering, onset snapping, and smart spacing for EDM or high-impact audio.
+
+---
 
 ## Overview
 
-This tool analyzes audio files to automatically detect:
+These tools analyze audio files to automatically detect:
+
 - **Rhythmic beats** (tempo-based patterns)
 - **Audio onsets** (transient peaks, drum hits, sharp sound changes)
-- **Both beat types combined**
+- **Drops and high-impact events** (Essentia version)
+- **Combined detection** (both beat and onset events)
 
 The detected beats can be exported as simple timestamp files or as professional EDL markers compatible with video editing software like DaVinci Resolve, Premiere Pro, and Final Cut Pro.
+
+---
 
 ## Features
 
 - **Dual detection methods**: Choose between beat tracking, onset detection, or both
+- **Advanced filtering** (Essentia version): Loudness-based filtering, minimum spacing, snap onsets to beats
 - **Multiple output formats**: Plain text timestamps and industry-standard EDL files
 - **Flexible timing formats**: Seconds, human-readable timestamps, and SMPTE timecode
-- **Smart filtering**: Automatically removes duplicate/overlapping beats
-- **Tempo analysis**: Reports detected BPM (beats per minute)
+- **Tempo analysis**: Reports detected BPM (Librosa version)
+
+---
 
 ## Installation
 
 ### Prerequisites
 - Python 3.6 or higher
-- Required Python packages:
+- Required Python packages depending on the script:
 
-### Install Dependencies
+**Librosa version**:
 ```bash
 pip install librosa numpy
+````
+
+**Essentia version**:
+
+```bash
+pip install essentia numpy
 ```
 
-> **Note**: Librosa requires `numpy` and may need additional system libraries on some platforms. If you encounter installation issues, consult the [librosa installation guide](https://librosa.org/doc/latest/install.html).
+> **Note**: Librosa and Essentia may require additional system libraries depending on your OS. Consult the [Librosa installation guide](https://librosa.org/doc/latest/install.html) or [Essentia installation instructions](https://essentia.upf.edu/documentation/installing.html) if needed.
+
+---
 
 ## Usage
 
-### Basic Command
+### 1. Librosa-based Beat Detector (`librosa.py`)
+
 ```bash
-python beat_detector.py <audio_file> [options]
+python librosa.py <audio_file> [options]
 ```
 
-### Examples
+**Examples:**
 
-**1. Detect beats with default settings:**
-```bash
-python beat_detector.py song.mp3
-```
-Outputs: `beats.txt` and `markers.edl` in the current directory.
+* Detect beats with default settings:
 
-**2. Specify custom output files:**
 ```bash
-python beat_detector.py audio.wav --out my_beats.txt --edl my_markers.edl
+python librosa.py song.mp3
 ```
 
-**3. Use onset detection instead of beat tracking:**
+* Detect only onsets:
+
 ```bash
-python beat_detector.py drum_loop.wav --method onset
+python librosa.py drum_loop.wav --method onset
 ```
 
-**4. Combine both detection methods:**
+* Combine both detection methods and set custom FPS:
+
 ```bash
-python beat_detector.py complex_track.wav --method both --fps 24
+python librosa.py complex_track.wav --method both --fps 24
 ```
 
-**5. Set custom FPS for video editing:**
+**Arguments Table:**
+
+| Argument   | Description                                  | Default       |
+| ---------- | -------------------------------------------- | ------------- |
+| `file`     | Path to audio file (MP3, WAV, etc.)          | *Required*    |
+| `--out`    | Output text file for beat timestamps         | `beats.txt`   |
+| `--edl`    | Output EDL file for video markers            | `markers.edl` |
+| `--fps`    | Frames per second for timecode generation    | `30`          |
+| `--method` | Detection method: `beat`, `onset`, or `both` | `beat`        |
+
+---
+
+### 2. Essentia-based Smart Beat & Drop Detector (`smart_beat_edl.py`)
+
 ```bash
-python beat_detector.py video_audio.mp3 --fps 25 --edl timeline_markers.edl
+python smart_beat_edl.py <audio_file> [options]
 ```
 
-### Command Line Arguments
+**Examples:**
 
-| Argument | Description | Default |
-|----------|-------------|---------|
-| `file` | Path to audio file (MP3, WAV, etc.) | *Required* |
-| `--out` | Output text file for beat timestamps | `beats.txt` |
-| `--edl` | Output EDL file for video markers | `markers.edl` |
-| `--fps` | Frames per second for timecode generation | `30` |
-| `--method` | Detection method: `beat`, `onset`, or `both` | `beat` |
+* Detect beats, onsets, and drops with default settings:
+
+```bash
+python smart_beat_edl.py song.mp3
+```
+
+* Use higher sensitivity for detecting subtle hits:
+
+```bash
+python smart_beat_edl.py song.mp3 --sensitivity high
+```
+
+* Filter only the loudest moments (top 80th percentile) and increase spacing:
+
+```bash
+python smart_beat_edl.py edm_track.wav --loudness 80 --min-gap 1.0
+```
+
+* Detect only beats (ignore subtle onsets):
+
+```bash
+python smart_beat_edl.py song.wav --beats-only
+```
+
+**Arguments Table:**
+
+| Argument        | Description                                                       | Default       |
+| --------------- | ----------------------------------------------------------------- | ------------- |
+| `file`          | Path to audio file                                                | *Required*    |
+| `--out`         | Output text file for timestamps                                   | `beats.txt`   |
+| `--edl`         | Output EDL file                                                   | `markers.edl` |
+| `--fps`         | Frames per second for timecode                                    | `30`          |
+| `--sensitivity` | Onset detection sensitivity (`very_low`, `low`, `medium`, `high`) | `low`         |
+| `--loudness`    | Loudness percentile threshold                                     | `70`          |
+| `--min-gap`     | Minimum seconds between markers                                   | `0.5`         |
+| `--beats-only`  | Detect only beats (ignore onsets)                                 | False         |
+
+---
 
 ## Output Files
 
-### 1. Text Timestamp File (e.g., `beats.txt`)
-Contains beat timestamps in seconds, one per line:
+### Text Timestamp File (`beats.txt`)
+
+Contains timestamps in seconds, one per line:
+
 ```
 0.000
 0.500
@@ -89,8 +154,10 @@ Contains beat timestamps in seconds, one per line:
 ...
 ```
 
-### 2. EDL File (e.g., `markers.edl`)
-An Edit Decision List file compatible with professional video editors:
+### EDL File (`markers.edl`)
+
+An Edit Decision List compatible with professional video editors:
+
 ```
 TITLE: Timeline Markers
 FCM: NON-DROP FRAME
@@ -105,86 +172,53 @@ FCM: NON-DROP FRAME
 ...
 ```
 
+---
+
 ## Detection Methods Explained
 
-### Beat Tracking (`--method beat`)
-- **Best for**: Music with clear tempo and rhythm
-- **How it works**: Analyzes periodic patterns to detect the underlying beat
-- **Output**: Tempo-consistent beats, reports detected BPM
-- **Use case**: Music videos, dance routines, rhythmic editing
+### Librosa
 
-### Onset Detection (`--method onset`)
-- **Best for**: Percussive sounds, drum hits, sound effects
-- **How it works**: Detects sharp increases in energy (transients)
-- **Output**: Individual sound events, not necessarily tempo-consistent
-- **Use case**: Sound effect synchronization, drum editing, impact points
+* **Beat Tracking**: Detects tempo-consistent beats, reports BPM.
+* **Onset Detection**: Detects sharp transients.
+* **Combined**: Merges both for comprehensive detection.
 
-### Combined Detection (`--method both`)
-- **Best for**: Complex audio with both rhythmic and percussive elements
-- **How it works**: Runs both algorithms and merges results
-- **Output**: Comprehensive detection of all notable audio events
-- **Use case**: Full audio analysis, maximum marker coverage
+### Essentia
+
+* **Beat Tracking**: Multi-feature beat detection.
+* **Onset Detection**: Transients and drops.
+* **Loudness Filtering**: Keep only high-impact audio events.
+* **Smart Spacing**: Ensures minimum gap between markers.
+* **Snapping**: Aligns onsets to nearest beats.
+
+---
 
 ## Using with Video Editors
 
-### DaVinci Resolve
-1. Go to File → Timeline → Import → EDL
-2. Select your generated `.edl` file
-3. Markers will appear on your timeline
+Same as before: DaVinci Resolve, Premiere Pro, Final Cut Pro – import EDL files directly.
 
-### Adobe Premiere Pro
-1. Use File → Import
-2. Select the EDL file
-3. Markers will be placed on the timeline
-
-### Final Cut Pro
-1. Use File → Import → XML
-2. Note: Some EDL features may require conversion or plugins
+---
 
 ## Tips for Best Results
 
-1. **Audio Quality**: Clear, well-recorded audio gives the best detection
-2. **Tempo Consistency**: Beat tracking works best with consistent tempo
-3. **Minimum Gap**: The script automatically filters beats closer than 0.1 seconds
-4. **FPS Setting**: Match your video project's frame rate for accurate timecode
-5. **File Formats**: MP3 and WAV work best; other formats may need conversion
+* Match FPS to your project timeline.
+* Adjust sensitivity, loudness, and minimum gap for different music genres.
+* Use `--beats-only` for simple rhythmic tracks.
+* Essentia is better for EDM, drum hits, or tracks with drops; Librosa works well for standard songs.
 
-## Troubleshooting
-
-### Common Issues
-
-**"No beats detected"**
-- Try using `--method onset` or `--method both`
-- Check if audio has clear rhythmic content
-- Ensure audio file is not corrupted
-
-**"EDL markers don't align with audio"**
-- Verify FPS matches your video project settings
-- Check if audio starts at timecode 00:00:00:00 in your editor
-
-**"Too many/too few beats detected"**
-- Experiment with different `--method` options
-- Consider manually editing the output text file
-- The minimum 0.1-second gap prevents overcrowding
-
-### Performance Notes
-- Processing time depends on audio file length
-- Large files (>10 minutes) may take longer to analyze
-- Memory usage scales with audio file size
+---
 
 ## Version Information
 
-**Version**: v0.1.0 (Initial Release)
+**Version**: v0.2.0 – Now includes both Librosa and Essentia detection scripts
+**Python**: 3.6+
+**Audio Formats**: MP3, WAV, FLAC, OGG
 
-**Compatibility**:
-- Tested with Python 3.8+
-- Requires librosa 0.9.0+
-- Audio formats: MP3, WAV, FLAC, OGG (via librosa)
+---
 
 ## License & Credits
 
-This tool uses:
-- **librosa**: Audio analysis library
-- **numpy**: Numerical computing
+* **librosa**: Audio analysis library
+* **essentia**: Audio analysis library for feature-rich detection
+* **numpy**: Numerical computing library
 
-Created as a utility for audio/video synchronization workflows. Feel free to modify and adapt for your needs.
+Created for audio/video synchronization workflows. Modify and adapt as needed.
