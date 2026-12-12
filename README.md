@@ -7,7 +7,7 @@ A Python utility for detecting rhythmic beats and audio onsets in audio files. I
 This repository includes two scripts powered by different audio detection backends:
 
 1. **`librosa.py`** – Uses Librosa for general-purpose beat tracking and onset detection. Ideal for standard tempo-based beats and combined detection.
-2. **`smart_beat_edl.py`** – Uses Essentia for advanced beat, drop, and transient detection. Includes loudness filtering, onset snapping, and intelligent marker spacing, making it particularly useful for EDM and high-impact audio.
+2. **`essentia.py`** – Uses Essentia for advanced beat, drop, and transient detection. Includes loudness filtering, onset snapping, and intelligent marker spacing, making it particularly useful for EDM and high-impact audio.
 
 ## Overview
 
